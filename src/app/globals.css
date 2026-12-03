@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
+/*
+ * Atelier design system
+ * ---------------------
+ * Monochrome, image-led, hairline-bordered. Colour lives in the imagery;
+ * the interface stays black on white. Rules:
+ *  - Type: a high-contrast serif (display) for headlines and the wordmark,
+ *    a neutral sans for everything else. UI labels, nav and buttons are
+ *    small, uppercase and widely tracked.
+ *  - Borders are 1px hairlines in `line`; corners are square (no radius).
+ *  - Buttons are square, 48px tall, uppercase: solid ink, outline, or
+ *    light (for use on imagery).
+ *  - Product imagery sits on `bone`, never on pure white.
+ *  - Generous vertical rhythm: sections use `py-section`.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #111111;
+  --paper: #ffffff;
+  --bone: #f4f2ee;
+  --sand: #e9e4da;
+  --line: #e2e0db;
+  --mute: #6e6b66;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-bone: var(--bone);
+  --color-sand: var(--sand);
+  --color-line: var(--line);
+  --color-mute: var(--mute);
+  /* kept for compatibility with the scaffold's tokens */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Times New Roman", serif;
+
+  --text-label: 0.6875rem; /* 11px */
+  --text-label--line-height: 1rem;
+  --tracking-label: 0.16em;
+  --tracking-wordmark: 0.32em;
+
+  --spacing-section: clamp(4rem, 8vw, 8rem);
+  --spacing-gutter: clamp(1rem, 3vw, 2.5rem);
+  --spacing-header: 4rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Small uppercase UI label: nav, eyebrows, buttons, product names. */
+@utility label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Page container: wide max width with fluid side gutters. */
+@utility shell {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--spacing-header);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
 }

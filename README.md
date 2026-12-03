@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier Store
 
-## Getting Started
+Next.js eCommerce app — initial scaffold only.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4 · Better Auth · Drizzle ORM · Postgres on Neon
+
+## Requirements
+
+- Node.js ≥ 24 (see `.nvmrc`; run `nvm use`)
+- A Neon Postgres database
+
+## Getting started
 
 ```bash
+nvm use
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL and BETTER_AUTH_SECRET
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script                  | Purpose                                                    |
+| ----------------------- | ---------------------------------------------------------- |
+| `npm run dev`           | Start the dev server                                       |
+| `npm run build`         | Production build (needs env vars set)                      |
+| `npm run lint`          | ESLint                                                     |
+| `npm run typecheck`     | TypeScript check                                           |
+| `npm run db:generate`   | Generate SQL migrations from the Drizzle schema            |
+| `npm run db:migrate`    | Apply migrations to the database                           |
+| `npm run db:push`       | Push schema directly (prototyping)                         |
+| `npm run db:studio`     | Open Drizzle Studio                                        |
+| `npm run db:seed`       | Upsert the sample categories and products                  |
+| `npm run auth:generate` | Generate Better Auth tables into `src/db/schema/auth.ts`   |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+src/
+  app/
+    api/auth/[...all]/route.ts   Better Auth route handler
+    layout.tsx, page.tsx         App shell (placeholder)
+  db/
+    index.ts                     Drizzle client (Neon HTTP driver)
+    schema/index.ts              Schema barrel
+    schema/catalog.ts            categories + products (with stock) tables
+    seed.ts                      Sample catalogue seed (npm run db:seed)
+  lib/
+    auth.ts                      Better Auth server instance (Drizzle adapter)
+    auth-client.ts               Better Auth React client
+    products.ts                  Cached product reads from the database
+    catalog.ts                   Storefront types, helpers and editorial content
+drizzle.config.ts                drizzle-kit config
+drizzle/                         Generated SQL migrations (committed)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Next steps for auth
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Better Auth is wired up but has no tables or sign-in methods yet:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. `npm run auth:generate` to create `src/db/schema/auth.ts`
+2. Add `export * from "./auth";` to `src/db/schema/index.ts`
+3. `npm run db:generate && npm run db:migrate`
+4. Enable sign-in methods (e.g. `emailAndPassword`, social providers) in `src/lib/auth.ts`
